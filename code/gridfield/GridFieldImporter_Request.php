@@ -3,6 +3,8 @@
 namespace BurnBright\ImportExport\GridField;
 
 use Override;
+use Psr\SimpleCache\CacheInterface;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Model\ArrayData;
 use SilverStripe\Forms\Form;
 use SilverStripe\Assets\File;
@@ -200,7 +202,8 @@ class GridFieldImporter_Request extends RequestHandler
                 return "file not found";
             }
 
-            $colmap = Convert::raw2sql($request->postVar('mappings'));
+            $colmap = $request->postVar('mappings');
+            $colmap = is_array($colmap) ? $colmap : null;
             if ($colmap) {
                 //save mapping to cache
                 $this->cacheMapping($colmap);
@@ -293,8 +296,8 @@ class GridFieldImporter_Request extends RequestHandler
     {
         $mapping = array_filter($mapping);
         if ($mapping && $mapping !== []) {
-            $cache = SS_Cache::factory('gridfieldimporter');
-            $cache->save(serialize($mapping), $this->cacheKey());
+            $cache = Injector::inst()->get(CacheInterface::class . '.gridfieldimporter');
+            $cache->set($this->cacheKey(), json_encode($mapping));
         }
     }
 
@@ -303,10 +306,12 @@ class GridFieldImporter_Request extends RequestHandler
      */
     protected function getCachedMapping()
     {
-        $cache = SS_Cache::factory('gridfieldimporter');
-        if ($result = $cache->load($this->cacheKey())) {
-            return unserialize($result);
+        $cache = Injector::inst()->get(CacheInterface::class . '.gridfieldimporter');
+        if ($result = $cache->get($this->cacheKey())) {
+            $decoded = json_decode((string) $result, true);
+            return is_array($decoded) ? $decoded : null;
         }
+        return null;
     }
 
     /**

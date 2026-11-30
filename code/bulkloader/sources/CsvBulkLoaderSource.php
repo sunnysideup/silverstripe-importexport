@@ -121,7 +121,8 @@ class CsvBulkLoaderSource extends BulkLoaderSource
             $handle,
             0,
             $this->delimiter,
-            $this->enclosure
+            $this->enclosure,
+            escape: '\\'
         );
         fclose($handle);
 

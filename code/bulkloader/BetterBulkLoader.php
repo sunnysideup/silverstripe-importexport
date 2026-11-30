@@ -2,6 +2,7 @@
 
 namespace BurnBright\ImportExport\BulkLoader;
 
+use RuntimeException;
 use Override;
 use SilverStripe\Core\Validation\ValidationException;
 use SilverStripe\Dev\BulkLoader;
@@ -165,8 +166,8 @@ class BetterBulkLoader extends BulkLoader
 	 * @param string $filepath Absolute path to the file we're importing
 	 * @return array See {@link self::processAll()}
 	 */
-	public function preview($filepath) {
-		user_error("BulkLoader::preview(): Not implemented", E_USER_ERROR);
+	public function preview($filepath): never {
+		throw new RuntimeException("BulkLoader::preview(): Not implemented");
 	}
 
 
@@ -415,7 +416,7 @@ class BetterBulkLoader extends BulkLoader
                 }
 
                 //add relation to relationlist, if it exists
-                if ($relationlist && !$relationlist->byID($relation->ID)) {
+                if ($relationlist instanceof SS_List && !$relationlist->byID($relation->ID)) {
                     $relationlist->add($relation);
                 }
             } catch (ValidationException) {
