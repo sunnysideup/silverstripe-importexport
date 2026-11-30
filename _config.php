@@ -5,9 +5,9 @@ use SilverStripe\Core\Config\Config;
 use BurnBright\ImportExport\BulkLoader\Extensions\ImportAdminExtension;
 
 ModelAdmin::add_extension(ImportAdminExtension::class);
-$remove = Config::inst()->get('ModelAdmin','removelegacyimporters');
-if($remove === "scaffolded"){
-	Config::inst()->update("ModelAdmin", 'model_importers', []);
+$remove = Config::inst()->get(ModelAdmin::class, 'removelegacyimporters');
+if ($remove === "scaffolded") {
+	Config::modify()->set(ModelAdmin::class, 'model_importers', []);
 }
 
 //cache mappings forever

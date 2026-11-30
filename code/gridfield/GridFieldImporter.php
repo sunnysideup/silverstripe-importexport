@@ -169,6 +169,10 @@ class GridFieldImporter implements GridField_HTMLProvider, GridField_URLHandler
      */
     public function handleImporter($gridField, $request = null)
     {
+        $singleton = singleton($gridField->getModelClass());
+        if (!$singleton->canCreate() || !$singleton->canEdit()) {
+            throw new \SilverStripe\Control\HTTPResponse_Exception('Forbidden', 403);
+        }
         $controller = $gridField->getForm()->getController();
         $handler    = GridFieldImporter_Request::create($gridField, $this, $controller);
 
